@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examen de práctica</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<style>
+/* VOICE: examen tranquilo y claro, como hoja de examen bien hecha
+   IDEA: la hoja de examen del profe, con espacio para respuesta y calificación al margen
+   PICTURE: cada ejercicio trae su espectro / onda dibujado al ver la solución
+   COLOUR and TYPE: paleta rosa de sus apuntes (RoseInk, BlushWine, PetalDust, PowderRose, IvoryBloom); Fraunces + Inter
+   LAYOUT: una columna de 860px, ejercicios como hojas, barra con tiempo y calificación */
+:root{color-scheme:light dark;--bg:light-dark(#FFF0F5,#1c0610);--card:light-dark(#ffffff,#2a0c19);--ink:light-dark(#3A071F,#f7dce7);--wine:light-dark(#6F1F3B,#f0a9c3);--dust:#B65A7C;--powder:light-dark(#E2A6BA,#5a2038);--soft:light-dark(#fbe3ec,#3a1424);--ok:light-dark(#1f7a4d,#7fd8a8);--bad:light-dark(#b3261e,#ff9b93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--wine);background:var(--wine);color:var(--card);cursor:pointer}
+button.alt{background:transparent;color:var(--wine)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--dust);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#3A071F;color:#FFF0F5;padding:clamp(26px,4vw,48px) max(5vw,16px) 22px}
+.top .in{max-width:860px;margin:auto}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:8px 0 0;color:#E2A6BA}
+.bar{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:2px solid var(--powder);padding:10px max(5vw,16px)}
+.bar .in{max-width:860px;margin:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .sp{flex:1}
+.pill{font-variant-numeric:tabular-nums;font-weight:600;background:var(--soft);border-radius:999px;padding:8px 14px;white-space:nowrap}
+</style>
+<header class="top"><div class="in">
+<h1>Examen de práctica · Tercer parcial</h1>
+<p>Introducción a los Sistemas de Comunicaciones · 4 ejercicios como el real: 1 de BLU, 1 de PM y 2 de FM. Cada vez que generas uno nuevo cambian los valores.</p>
+</div></header>
+<div class="bar"><div class="in">
+<button id="nuevo">Nuevo examen</button>
+<button class="alt" id="todo">Calificar todo</button>
+<span class="sp"></span>
+<span class="pill" id="reloj">⏱ 00:00</span>
+<span class="pill" id="cal">Calificación: —</span>
+</div></div>
+
+<style>
+main{max-width:860px;margin:auto;padding:24px max(4vw,14px) 60px}
+.ej{background:var(--card);border-radius:14px;border-left:6px solid var(--dust);padding:clamp(18px,3vw,30px);margin-bottom:26px;box-shadow:0 2px 0 var(--powder)}
+.ej h2{font-size:clamp(22px,3vw,28px);color:var(--wine)}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--soft);color:var(--wine);border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.enun{margin:12px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px}
+.f label{display:block;font-size:14px;margin-bottom:4px}
+.f .row{display:flex;align-items:center;gap:6px}
+.f input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:2px solid var(--powder);background:var(--bg);color:var(--ink)}
+.f .u{font-size:14px;white-space:nowrap;color:var(--dust)}
+.f.ok input{border-color:var(--ok)}.f.bad input{border-color:var(--bad)}
+.f .fb{font-size:13px;min-height:18px;margin-top:2px}
+.f.ok .fb{color:var(--ok)}.f.bad .fb{color:var(--bad)}
+.acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.pts{font-weight:600;color:var(--wine)}
+.sol{margin-top:18px;border-top:2px dashed var(--powder);padding-top:14px;display:none}
+.sol.on{display:block}
+.sol h3{font-size:16px;margin:14px 0 4px;color:var(--wine)}
+.sol p{margin:4px 0}
+.katex-display{margin:6px 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.fig{position:relative;height:240px;margin:10px 0;background:var(--soft);border-radius:10px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13px;color:var(--dust);margin:0 0 8px}
+.tip{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:14px;margin-top:10px}
+</style>
+<main id="examen"><p>Cargando examen…</p></main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const R=String.raw;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const f2=x=>{const r=Math.round(x*100)/100;return r.toLocaleString('es-MX',{maximumFractionDigits:2})};
+const big=x=>Math.round(x).toLocaleString('es-MX').replace(/,/g,'\\,');
+const BES={0.2:[0.99,0.10],1:[0.77,0.44,0.11,0.02],2:[0.22,0.58,0.35,0.13,0.03],2.405:[0,0.52,0.43,0.20,0.06,0.02],3:[-0.26,0.34,0.49,0.31,0.13,0.04,0.01],4:[-0.40,-0.07,0.36,0.43,0.28,0.13,0.05,0.02],5:[-0.18,-0.33,0.05,0.36,0.39,0.26,0.13,0.05,0.02]};
+const linea=(A,mf)=>{const J=BES[mf],o=[];for(let n=-(J.length-1);n<J.length;n++){const j=J[Math.abs(n)]*(n<0&&Math.abs(n)%2?-1:1);o.push({n,v:A*j})}return o};
+
+/* ---------- Ejercicio 1: BLU ---------- */
+function e1(){
+ const b0=pick([40,60,80,100]),k=pick([300,400,600]),K=pick([400000,500000,600000]),dist=Math.random()<.6;
+ const b=dist?0.75*b0:b0,Pb=b*b/8,P1=pick([500,1000,1500]),bPS=Math.sqrt(8*P1);
+ const P2=pick([1500,2000,2500]),m=pick([0.8,0.9,0.95]),A=Math.sqrt(P2/(m*m/8+0.5)),bb=m*A;
+ const port=dist?R`\cos^3 ${big(K)}\pi t`:R`\cos ${big(K)}\pi t`;
+ return{tag:'Banda lateral única',t:'Ejercicio 1 · BLU con PS y GP',
+ en:R`Un tono $${b0}\cos ${k}\pi t$ multiplica a una portadora ${dist?'distorsionada ':''}$${port}$. Considera $R=1\,\Omega$. Determina: a) la amplitud $b$ del mensaje en la DBL-PS${dist?' (después de filtrar)':''} y la potencia de una sola banda con ese $b$; b) la <b>BLU superior con portadora suprimida</b> de $${P1}$ W; c) la <b>BLU inferior con gran portadora</b> de $${P2}$ W y $m=${m}$; d) el ancho de banda. Grafica las ondas y los espectros.`,
+ f:[['b','Amplitud b de la DBL-PS','V',b],['pb','Potencia de una banda con ese b','W',Pb],['aps','b) Amplitud de la BLU-PS superior','V',bPS/2],['wps','b) Frecuencia de la BLU superior','×π rad/s',K+k],['A','c) Amplitud de la portadora A','V',A],['agp','c) Amplitud de la banda inferior','V',bb/2],['W','d) Ancho de banda W','×π rad/s',k]],
+ sol:R`<h3>Paso 1 · Datos</h3>$$\omega_m=${k}\pi\ \tfrac{\text{rad}}{\text{s}}\qquad \omega_c=${big(K)}\pi\ \tfrac{\text{rad}}{\text{s}}$$
+ ${dist?R`<h3>Paso 2 · Quitar la distorsión</h3><p>Con $\cos^3x=\tfrac34\cos x+\tfrac14\cos3x$ el término en $3\omega_c$ se filtra:</p>$$${b0}\cos ${k}\pi t\cdot\tfrac34\cos ${big(K)}\pi t=${f2(b)}\cos ${k}\pi t\cos ${big(K)}\pi t\ \text{V}\Rightarrow b=${f2(b)}\ \text{V}$$`:R`<h3>Paso 2 · Mensaje por portadora</h3>$$e_{DBL\text{-}PS}=${b0}\cos ${k}\pi t\cos ${big(K)}\pi t\ \text{V}\Rightarrow b=${b0}\ \text{V}$$`}
+ <h3>Paso 3 · Abrir en bandas</h3>$$e_{DBL\text{-}PS}=${f2(b/2)}\cos ${big(K+k)}\pi t+${f2(b/2)}\cos ${big(K-k)}\pi t\ \text{V}\qquad P_{banda}=\frac{b^2}{8}=\frac{(${f2(b)})^2}{8}=${f2(Pb)}\ \text{W}$$
+ <h3>Paso 4 · b) BLU-PS de ${P1} W</h3>$$\frac{b^2}{8}=${P1}\ \text{W}\Rightarrow b=\sqrt{${8*P1}}=${f2(bPS)}\ \text{V}\Rightarrow \frac{b}{2}=${f2(bPS/2)}\ \text{V}$$$$\boxed{e_{BLU\,sup}(t)=${f2(bPS/2)}\cos ${big(K+k)}\pi t\ \text{V}}$$
+ <h3>Paso 5 · c) BLU-GP inferior de ${P2} W</h3><p>Se sustituye $b=mA$ en la potencia:</p>$$${P2}=\frac{(${m}A)^2}{8}+\frac{A^2}{2}=A^2\Big(${f2(m*m/8)}+0.5\Big)\Rightarrow A=\sqrt{\frac{${P2}}{${(m*m/8+0.5).toFixed(4)}}}=${f2(A)}\ \text{V}$$$$b=mA=(${m})(${f2(A)})=${f2(bb)}\ \text{V}\Rightarrow\frac{b}{2}=${f2(bb/2)}\ \text{V}$$$$\boxed{e_{BLU\,inf}(t)=${f2(bb/2)}\cos ${big(K-k)}\pi t+${f2(A)}\cos ${big(K)}\pi t\ \text{V}}$$
+ <p>Comprobación: $\frac{(${f2(bb/2)})^2}{2}+\frac{(${f2(A)})^2}{2}\approx ${f2(bb*bb/8+A*A/2)}$ W ✓. Envolvente entre $${f2(A-bb/2)}$ y $${f2(A+bb/2)}$ V.</p>
+ <h3>Paso 6 · d) Ancho de banda</h3>$$W=\omega_m=${k}\pi\ \tfrac{\text{rad}}{\text{s}}\quad(${k/2}\ \text{Hz})$$
+ <p class="tip">Las gráficas de onda y espectro están en el botón <b>Gráficas</b>.</p>`,
+ gr:R`<h3>Espectros</h3><p class="cap">b) BLU-PS superior y c) BLU-GP inferior (amplitudes en V, eje en ×π rad/s)</p><div class="fig" data-g="blu"></div>
+ <h3>Ondas en el tiempo</h3><div class="fig" data-g="bluT" style="height:300px"></div><p class="cap">Mensaje; b) BLU-PS: un solo coseno de amplitud constante $\pm${f2(bPS/2)}$ V; c) BLU-GP: la envolvente sube y baja entre $${f2(A-bb/2)}$ y $${f2(A+bb/2)}$ V al ritmo de $\omega_m$.</p>`,
+ g:{bluT:{r:(bb/2)/A},blu:[[{x:K-k,v:0,l:big(K-k)},{x:K,v:0,l:big(K)},{x:K+k,v:bPS/2,l:big(K+k)}],[{x:K-k,v:bb/2,l:big(K-k)},{x:K,v:A,l:big(K)},{x:K+k,v:0,l:big(K+k)}]]}}
+}
+
+/* ---------- Ejercicio 2: PM ---------- */
+function e2(){
+ const A=pick([5,10,20]),K=pick([2000000,4000000]),D=pick([2,3,5]),k=pick([1000,2000,4000]);
+ const P=A*A/2,dw=D*k,df=dw/2,W=2*dw+2*k,fs=(K+dw)/2/1000;
+ return{tag:'Modulación en fase',t:'Ejercicio 2 · PM',
+ en:R`Una señal modulada en fase está dada por $$e_{PM}(t)=${A}\cos\big(${big(K)}\pi t+${D}\cos ${k}\pi t\big)\ \text{V}$$ con $R=1\,\Omega$. Determina: a) la potencia; b) la máxima desviación de fase; c) la máxima desviación de frecuencia; d) el índice de modulación; e) el ancho de banda por Carson; f) la frecuencia superior $f_s$; g) ¿qué $\Delta f$ resulta si la frecuencia del mensaje se <b>duplica</b>? Grafica mensaje, onda y espectro.`,
+ f:[['P','a) Potencia P','W',P],['dphi','b) Δφ máx','rad',D],['dw','c) Δω máx','×π rad/s',dw],['m','d) Índice m','',D],['W','e) W Carson','×π rad/s',W],['fs','f) Frecuencia superior f_s','kHz',fs],['df2','g) Δf con f_m al doble','Hz',2*df]],
+ sol:R`<h3>Paso 1 · Comparar con $A\cos[\omega_ct+k_pb\cos\omega_mt]$</h3>$$A=${A}\ \text{V}\quad\omega_c=${big(K)}\pi\ \tfrac{\text{rad}}{\text{s}}\ (f_c=${big(K/2000)}\ \text{kHz})\quad k_pb=${D}\ \text{rad}\quad\omega_m=${k}\pi\ \tfrac{\text{rad}}{\text{s}}\ (f_m=${k/2}\ \text{Hz})$$
+ <h3>Paso 2 · a) Potencia</h3>$$P=\frac{A^2}{2R}=\frac{(${A})^2}{2(1)}=\boxed{${f2(P)}\ \text{W}}$$
+ <h3>Paso 3 · b) Desviación de fase</h3>$$\Delta\phi_{max}=k_pb=\boxed{${D}\ \text{rad}}$$
+ <h3>Paso 4 · c) Desviación de frecuencia</h3><p>Derivando el ángulo: $\omega_i=\omega_c-k_pb\,\omega_m\operatorname{sen}\omega_mt$.</p>$$\Delta\omega_{max}=k_pb\,\omega_m=(${D})(${k}\pi)=\boxed{${big(dw)}\pi\ \tfrac{\text{rad}}{\text{s}}}\Rightarrow\Delta f=\frac{${big(dw)}\pi}{2\pi}=${big(df)}\ \text{Hz}$$
+ <h3>Paso 5 · d) Índice</h3>$$m=\frac{\Delta\omega_{max}}{\omega_m}=\frac{${big(dw)}\pi}{${k}\pi}=\boxed{${D}}>0.5\Rightarrow\text{banda ancha}$$
+ <h3>Paso 6 · e) Carson</h3>$$W=2\Delta\omega_{max}+2\omega_m=${big(2*dw)}\pi+${big(2*k)}\pi=\boxed{${big(W)}\pi\ \tfrac{\text{rad}}{\text{s}}}\ (${big(W/2)}\ \text{Hz})$$
+ <h3>Paso 7 · f) Frecuencia superior</h3>$$\omega_s=\omega_c+\Delta\omega_{max}=${big(K+dw)}\pi\ \tfrac{\text{rad}}{\text{s}}\Rightarrow f_s=${f2(fs)}\ \text{kHz}\qquad f_I=${f2((K-dw)/2000)}\ \text{kHz}$$
+ <h3>Paso 8 · g) Si $f_m$ se duplica</h3><p>En PM, $\Delta\omega_{max}=k_pb\,\omega_m$ <b>sí depende de $\omega_m$</b>, así que también se duplica:</p>$$\Delta f'=2(${big(df)})=\boxed{${big(2*df)}\ \text{Hz}}$$<p class="tip">En FM no cambiaría, porque $\Delta\omega_{max}=k_fb$ no depende de $f_m$.</p>
+ <p class="tip">Las gráficas de onda y espectro están en el botón <b>Gráficas</b>.</p>`,
+ gr:R`<h3>Onda en el tiempo</h3><p class="cap">Mensaje $v(t)$, frecuencia instantánea $\omega_i(t)$ (de $f_I=${f2((K-dw)/2000)}$ a $f_s=${f2(fs)}$ kHz) y onda PM de amplitud $\pm${A}$ V: se aprieta donde el mensaje <b>baja</b> más rápido.</p><div class="fig" data-g="pm" style="height:300px"></div>
+ <h3>Espectro</h3><p class="cap">Magnitudes $|${A}\,J_n(${D})|$ en V; rayas en $f_c+n\,f_m$ (cada ${k/2} Hz alrededor de ${big(K/2000)} kHz)</p><div class="fig" data-g="espPM"></div>`,
+ g:{pm:{D},espPM:linea(A,D).map(o=>({x:o.n,v:Math.abs(o.v),l:o.n?String(o.n):'ω_c'}))}}
+}
+
+/* ---------- Ejercicio 3: FM banda ancha ---------- */
+function e3(){
+ const A=pick([10,20,50]),K=pick([100000,200000]),k=pick([500,1000,2000]),mf=pick([1,2,3,4,5]),D=mf*k;
+ const J=BES[mf],PT=A*A/2,Pc=PT*J[0]*J[0],W=2*D+2*k,nb=2*(J.length-1);
+ return{tag:'Modulación en frecuencia',t:'Ejercicio 3 · FM de banda ancha con espectro',
+ en:R`$$e_{FM}(t)=${A}\cos\Big[${big(K)}\pi t+${big(D)}\pi\!\int\!\cos ${k}\pi t\,dt\Big]\ \text{V}$$ con $R=1\,\Omega$. Determina: a) el índice de modulación y la desviación de frecuencia; b) potencias total, de portadora y de bandas laterales; c) el ancho de banda por Carson; d) el espectro: amplitud de la portadora, de las bandas de primer orden y cuántas bandas laterales significativas hay. Grafica el espectro y bosqueja la onda.`,
+ f:[['mf','a) Índice m_f','',mf],['df','a) Δf máx','Hz',D/2],['PT','b) P_T','W',PT],['Pc','b) P_c','W',Pc],['PBL','b) P_BL','W',PT-Pc],['W','c) W Carson','×π rad/s',W],['a0','d) Amplitud portadora A·J₀','V',A*J[0]],['a1','d) Amplitud banda n=+1','V',A*J[1]],['nb','d) Nº de bandas laterales significativas','',nb]],
+ sol:R`<h3>Paso 1 · Comparar con $A\cos[\omega_ct+k_f\!\int b\cos\omega_mt\,dt]$</h3>$$A=${A}\ \text{V}\quad\omega_c=${big(K)}\pi\ \tfrac{\text{rad}}{\text{s}}\quad\omega_m=${k}\pi\ \tfrac{\text{rad}}{\text{s}}\quad\Delta\omega_{max}=k_fb=${big(D)}\pi\ \tfrac{\text{rad}}{\text{s}}$$
+ <h3>Paso 2 · a) Índice</h3>$$m_f=\frac{\Delta\omega_{max}}{\omega_m}=\frac{${big(D)}\pi}{${k}\pi}=\boxed{${mf}}\qquad\Delta f=\frac{${big(D)}\pi}{2\pi}=\boxed{${big(D/2)}\ \text{Hz}}$$<p>Como $m_f>0.5$ es <b>banda ancha</b>. Las dos expresiones:</p>$$e_{FM}=${A}\cos\big[${big(K)}\pi t+${mf}\operatorname{sen}${k}\pi t\big]=${A}\sum_n J_n(${mf})\cos(${big(K)}\pi+${k}\pi n)t\ \text{V}$$
+ <h3>Paso 3 · b) Potencias</h3>$$P_T=\frac{(${A})^2}{2}=\boxed{${f2(PT)}\ \text{W}}\qquad P_c=P_TJ_0^2=${f2(PT)}(${J[0]})^2=\boxed{${f2(Pc)}\ \text{W}}$$$$P_{BL}=P_T-P_c=\boxed{${f2(PT-Pc)}\ \text{W}}$$
+ <h3>Paso 4 · c) Anchos de banda</h3>$$W\approx2\Delta\omega=${big(2*D)}\pi\qquad W_{Carson}=2\Delta\omega+2\omega_m=\boxed{${big(W)}\pi\ \tfrac{\text{rad}}{\text{s}}}\qquad W_{sig}=${big(2*D+4*k)}\pi$$
+ <h3>Paso 5 · d) Espectro</h3><p>Fila $m_f=${mf}$ de la tabla de Bessel, multiplicada por $A=${A}$ (las impares de la izquierda cambian de signo). Se cuentan las $J_n\ge0.01$: hasta $n=\pm${J.length-1}$, o sea <b>${nb} bandas laterales</b> + portadora.</p>
+ $$${J.map((j,n)=>R`J_${n}=${j}`).join(R`\quad `)}$$
+ $$A J_0=\boxed{${f2(A*J[0])}\ \text{V}}\qquad AJ_1=\boxed{${f2(A*J[1])}\ \text{V}}$$
+ <p class="tip">Las gráficas de onda y espectro están en el botón <b>Gráficas</b>.</p>`,
+ gr:R`<h3>Espectro</h3><div class="fig" data-g="espFM" style="height:260px"></div><p class="cap">Amplitudes $${A}\,J_n(${mf})$ en V; eje $n$: rayas en $\omega_c+n\,${k}\pi$ rad/s, de $${big(K-(nb/2)*k)}\pi$ a $${big(K+(nb/2)*k)}\pi$ rad/s</p>
+ <h3>Onda en el tiempo</h3><div class="fig" data-g="fm" style="height:220px"></div><p class="cap">Amplitud constante $\pm${A}$ V: comprimida ($\omega_s=${big(K+D)}\pi$) cuando el mensaje es máximo y expandida ($\omega_I=${big(K-D)}\pi$) cuando es mínimo.</p>`,
+ g:{espFM:linea(A,mf).map(o=>({x:o.n,v:o.v,l:String(o.n)})),fm:{mf}}}
+}
+
+/* ---------- Ejercicio 4: FM (dos variantes) ---------- */
+function e4(){
+ if(Math.random()<.5){
+  const A=pick([4,6,8,10]),K=pick([200000,300000]),k=pick([500,800,1000]),mf=0.2,dw=mf*k,PT=A*A/2;
+  return{tag:'Modulación en frecuencia',t:'Ejercicio 4 · FM de banda angosta',
+  en:R`$$e_{FM}(t)=${A}\cos\big[${big(K)}\pi t-0.2\cos ${k}\pi t\big]\ \text{V},\quad R=1\,\Omega$$ Determina: a) $\Delta\omega_{max}$ y $m_f$; b) el ancho de banda; c) las amplitudes del espectro; d) las potencias de portadora y de cada banda. Grafica onda y espectro.`,
+  f:[['dw','a) Δω máx','×π rad/s',dw],['mf','a) m_f','',mf],['W','b) W','×π rad/s',2*k],['a0','c) Amplitud portadora','V',A*0.99],['a1','c) Amplitud de cada banda (magnitud)','V',A*0.1],['Pc','d) P_c','W',PT*0.99*0.99],['P1','d) Potencia de una banda','W',PT*0.01]],
+  sol:R`<h3>Paso 1 · Derivar el ángulo</h3>$$\omega_i=\frac{d}{dt}\big[${big(K)}\pi t-0.2\cos ${k}\pi t\big]=${big(K)}\pi+${f2(dw)}\pi\operatorname{sen}${k}\pi t\ \tfrac{\text{rad}}{\text{s}}$$$$\Delta\omega_{max}=\boxed{${f2(dw)}\pi\ \tfrac{\text{rad}}{\text{s}}}\qquad m_f=\frac{${f2(dw)}\pi}{${k}\pi}=\boxed{0.2}<0.5\Rightarrow\text{banda angosta}$$
+  <h3>Paso 2 · b) Ancho de banda</h3>$$W=2\omega_m=\boxed{${2*k}\pi\ \tfrac{\text{rad}}{\text{s}}}\ (${k}\ \text{Hz})$$
+  <h3>Paso 3 · c) Espectro</h3><p>Con $J_0(0.2)=0.99$ y $J_1(0.2)=0.1$ (las demás son menores a 0.01):</p>$$e_{FM}\approx${f2(A*.99)}\cos ${big(K)}\pi t+${f2(A*.1)}\cos ${big(K+k)}\pi t-${f2(A*.1)}\cos ${big(K-k)}\pi t\ \text{V}$$
+  <h3>Paso 4 · d) Potencias</h3>$$P_T=\frac{(${A})^2}{2}=${f2(PT)}\ \text{W}=\underbrace{${f2(PT*.9801)}}_{P_c}+\underbrace{${f2(PT*.01)}+${f2(PT*.01)}}_{P_{BL}}\ \text{W}$$
+  <p class="tip">Las gráficas de onda y espectro están en el botón <b>Gráficas</b>.</p>`,
+  gr:R`<h3>Espectro</h3><div class="fig" data-g="espN"></div><p class="cap">Portadora $${f2(A*.99)}$ V y dos bandas de $${f2(A*.1)}$ V (la inferior negativa)</p>
+  <h3>Onda en el tiempo</h3><div class="fig" data-g="fmN" style="height:220px"></div><p class="cap">Con $m_f=0.2$ casi parece una portadora pura de $\pm${A}$ V; apenas se comprime donde $\operatorname{sen}${k}\pi t$ es máximo.</p>`,
+  g:{fmN:{mf:0.6,s:1},espN:[{x:-1,v:-A*.1,l:big(K-k)+'π'},{x:0,v:A*.99,l:big(K)+'π'},{x:1,v:A*.1,l:big(K+k)+'π'}]}}
+ }
+ const fm=pick([5,8,10,15]),b=pick([2,4,5]),A=pick([10,20,30]),df=2.405*fm*1000,kf=2*Math.PI*df/b,PT=A*A/2;
+ return{tag:'Modulación en frecuencia',t:'Ejercicio 4 · FM: portadora nula',
+ en:R`Un tono de $${fm}$ kHz y $${b}$ V modula en frecuencia a una portadora de $${A}$ V ($R=1\,\Omega$). Determina: a) el índice $m_f$ con el que la portadora <b>desaparece por primera vez</b>; b) la desviación de frecuencia necesaria; c) la constante $k_f$; d) la potencia de las bandas laterales; e) el ancho de banda por Carson; f) la amplitud de las bandas de primer orden. Grafica onda y espectro.`,
+ f:[['mf','a) m_f','',2.405],['df','b) Δf','Hz',df],['kf','c) k_f','rad/(s·V)',kf],['PBL','d) P_BL','W',PT],['B','e) B Carson','Hz',2*df+2*fm*1000],['a1','f) Amplitud A·J₁','V',A*0.52]],
+ sol:R`<h3>Paso 1 · a) Cuándo se anula la portadora</h3><p>La portadora vale $A\,J_0(m_f)$; se hace cero en el primer cero de $J_0$:</p>$$J_0(m_f)=0\Rightarrow\boxed{m_f=2.405}$$
+ <h3>Paso 2 · b) Desviación</h3>$$\Delta f=m_ff_m=(2.405)(${fm}\ \text{kHz})=\boxed{${f2(df/1000)}\ \text{kHz}}$$
+ <h3>Paso 3 · c) Constante</h3>$$\Delta\omega_{max}=k_fb\Rightarrow k_f=\frac{2\pi\Delta f}{b}=\frac{2\pi(${big(df)})}{${b}}=\boxed{${big(kf)}\ \tfrac{\text{rad}}{\text{s}\cdot\text{V}}}$$
+ <h3>Paso 4 · d) Potencia</h3><p>Como la portadora vale cero, <b>toda</b> la potencia queda en las bandas:</p>$$P_c=\frac{A^2}{2}J_0^2=0\qquad P_{BL}=P_T=\frac{(${A})^2}{2}=\boxed{${f2(PT)}\ \text{W}}$$
+ <h3>Paso 5 · e) Carson</h3>$$B=2\Delta f+2f_m=2(${f2(df/1000)})+2(${fm})=\boxed{${f2((2*df+2*fm*1000)/1000)}\ \text{kHz}}$$
+ <h3>Paso 6 · f) Espectro</h3>$$AJ_1(2.405)=${A}(0.52)=\boxed{${f2(A*.52)}\ \text{V}}$$
+ <p class="tip">Las gráficas de onda y espectro están en el botón <b>Gráficas</b>.</p>`,
+ gr:R`<h3>Espectro</h3><div class="fig" data-g="esp0"></div><p class="cap">Amplitudes $${A}\,J_n(2.405)$ en V: no hay raya en $\omega_c$ (la portadora se anuló)</p>
+ <h3>Onda en el tiempo</h3><div class="fig" data-g="fm" style="height:220px"></div><p class="cap">Amplitud constante $\pm${A}$ V con $m_f=2.405$; la frecuencia va de $f_c-${f2(df/1000)}$ kHz a $f_c+${f2(df/1000)}$ kHz.</p>`,
+ g:{fm:{mf:2.405},esp0:linea(A,2.405).map(o=>({x:o.n,v:o.v,l:String(o.n)}))}}
+}
+
+/* ---------- gráficas ---------- */
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim()||'#6F1F3B';
+function stems(s,data,ttl){
+ const W=s.clientWidth,H=s.clientHeight,pl=10,pr=10,pt=26,pb=30;
+ const xs=data.map(d=>d.x),x0=Math.min(...xs),x1=Math.max(...xs),sp=x1-x0||1;
+ const pm=Math.max(0,...data.map(d=>d.v)),nm=Math.max(0,...data.map(d=>-d.v)),tot=H-pt-pb-(nm?16:0);
+ const sc=tot/((pm+nm)||1),y0=pt+pm*sc;
+ const X=x=>pl+20+(x-x0)/sp*(W-pl-pr-40),few=data.length<=7||W>520;
+ let o=`<line x1="${pl}" x2="${W-pr}" y1="${y0}" y2="${y0}" stroke="#B65A7C" stroke-width="1.5"/>`;
+ if(ttl)o+=`<text x="${pl+4}" y="16" font-size="13" fill="currentColor" font-weight="600">${ttl}</text>`;
+ data.forEach((d,i)=>{const x=X(d.x),y=y0-d.v*sc;if(d.v!==0){o+=`<line x1="${x}" x2="${x}" y1="${y0}" y2="${y}" stroke="#6F1F3B" stroke-width="3"/><circle cx="${x}" cy="${y}" r="4" fill="#6F1F3B"/>`;
+  o+=`<text x="${x}" y="${d.v>0?y-7:y+15}" font-size="11" text-anchor="middle" fill="currentColor">${f2(d.v)}</text>`}
+  if(few||i%2==0)o+=`<text x="${x}" y="${H-10}" font-size="${W<520?9:11}" text-anchor="middle" fill="#B65A7C">${d.l}</text>`});
+ s.innerHTML=o;
+}
+function onda(s,fn,rows){
+ const W=s.clientWidth,H=s.clientHeight,h=H/rows.length;let o='';
+ rows.forEach((r,ri)=>{const yc=ri*h+h/2,a=h*0.36;let p='';const N=Math.max(300,Math.floor(W*2));
+  for(let i=0;i<=N;i++){const t=i/N,x=40+t*(W-50);p+=(i?'L':'M')+x.toFixed(1)+' '+(yc-a*r.f(t)).toFixed(1)}
+  o+=`<line x1="40" x2="${W-8}" y1="${yc}" y2="${yc}" stroke="#E2A6BA"/><text x="4" y="${yc+4}" font-size="12" fill="#B65A7C">${r.l}</text><path d="${p}" fill="none" stroke="#6F1F3B" stroke-width="1.6"/>`});
+ s.innerHTML=o;
+}
+function dibuja(fig,g){
+ let s=fig.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');fig.appendChild(s)}
+ const k=fig.dataset.g,d=g[k];
+ if(k==='blu'){const W=s.clientWidth;
+  const a=document.createElementNS(s.namespaceURI,'svg'),b=document.createElementNS(s.namespaceURI,'svg');
+  s.innerHTML='';const half=W/2;[a,b].forEach((e,i)=>{e.setAttribute('x',i*half);e.setAttribute('width',half);e.setAttribute('height','100%');s.appendChild(e)});
+  const fake=(e,w,h)=>({get clientWidth(){return w},get clientHeight(){return h},set innerHTML(v){e.innerHTML=v}});
+  stems(fake(a,half,s.clientHeight),d[0],'b) BLU-PS superior');stems(fake(b,half,s.clientHeight),d[1],'c) BLU-GP inferior');return}
+ if(k==='pm'){const D=d.D;onda(s,null,[{l:'v(t)',f:t=>Math.cos(2*Math.PI*t)},{l:'ωᵢ(t)',f:t=>-Math.sin(2*Math.PI*t)},{l:'e(t)',f:t=>Math.cos(2*Math.PI*14*t+Math.min(D,5)*1.4*Math.cos(2*Math.PI*t))}]);return}
+ if(k==='bluT'){const r=d.r;onda(s,null,[{l:'v(t)',f:t=>Math.cos(2*Math.PI*t)},{l:'b) PS',f:t=>Math.cos(2*Math.PI*15*t)},{l:'c) GP',f:t=>(Math.cos(2*Math.PI*14*t)+r*Math.cos(2*Math.PI*13*t))/(1+r)}]);return}
+ if(k==='fmN'){onda(s,null,[{l:'v(t)',f:t=>Math.sin(2*Math.PI*t)},{l:'e(t)',f:t=>Math.cos(2*Math.PI*14*t-d.mf*1.8*Math.cos(2*Math.PI*t))}]);return}
+ if(k==='fm'){onda(s,null,[{l:'v(t)',f:t=>Math.cos(2*Math.PI*t)},{l:'e(t)',f:t=>Math.cos(2*Math.PI*14*t+Math.min(d.mf,5)*1.4*Math.sin(2*Math.PI*t))}]);return}
+ stems(s,d,'');
+}
+
+/* ---------- render y calificación ---------- */
+let ex=[],t0=Date.now();
+const tol=(v,a)=>Math.abs(v-a)<=Math.max(Math.abs(a)*0.02,0.011);
+function math(el){if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}
+function render(){
+ ex=[e1(),e2(),e3(),e4()];t0=Date.now();
+ const m=document.getElementById('examen');
+ m.innerHTML=ex.map((e,i)=>`<section class="ej" id="ej${i}"><span class="tag">${e.tag}</span><h2>${e.t}</h2><div class="enun">${e.en}</div>
+ <div class="grid">${e.f.map(([id,l,u])=>`<div class="f" id="f${i}-${id}"><label for="i${i}-${id}">${l}</label><div class="row"><input id="i${i}-${id}" inputmode="decimal" autocomplete="off"><span class="u">${u}</span></div><div class="fb"></div></div>`).join('')}</div>
+ <div class="acc"><button data-c="${i}">Calificar</button><button class="alt" data-g="${i}">Gráficas</button><button class="alt" data-s="${i}">Ver solución paso a paso</button><span class="pts" id="p${i}"></span></div>
+ <div class="sol" id="g${i}">${e.gr}</div><div class="sol" id="s${i}">${e.sol}</div></section>`).join('');
+ math(m);document.getElementById('cal').textContent='Calificación: —';
+}
+function califica(i){
+ const e=ex[i];let ok=0;
+ e.f.forEach(([id,,u,a])=>{const box=document.getElementById(`f${i}-${id}`),raw=document.getElementById(`i${i}-${id}`).value.replace(/\s/g,'').replace(',','.');
+  const v=parseFloat(raw),fb=box.querySelector('.fb');box.classList.remove('ok','bad');
+  if(raw===''||isNaN(v)){fb.textContent='Sin respuesta';box.classList.add('bad');return}
+  if(tol(v,a)){ok++;box.classList.add('ok');fb.textContent='✓ Correcto'}else{box.classList.add('bad');fb.textContent='✗ Era '+f2(a)+(u?' '+u:'')}});
+ document.getElementById('p'+i).textContent=`${ok} / ${e.f.length}`;
+ return[ok,e.f.length];
+}
+function verGra(i,b){const s=document.getElementById('g'+i),on=s.classList.toggle('on');b.textContent=on?'Ocultar gráficas':'Gráficas';if(on&&!s.dataset.ok){s.dataset.ok=1;s.querySelectorAll('.fig').forEach(f=>{const ro=new ResizeObserver(()=>dibuja(f,ex[i].g));ro.observe(f)})}}
+function verSol(i){const s=document.getElementById('s'+i);s.classList.add('on');s.querySelectorAll('.fig').forEach(f=>{const ro=new ResizeObserver(()=>dibuja(f,ex[i].g));ro.observe(f)})}
+document.getElementById('examen').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.c!=null)califica(+b.dataset.c);if(b.dataset.g!=null)verGra(+b.dataset.g,b);if(b.dataset.s!=null)verSol(+b.dataset.s)});
+document.getElementById('nuevo').addEventListener('click',()=>{render();window.scrollTo({top:0})});
+document.getElementById('todo').addEventListener('click',()=>{let a=0,t=0;ex.forEach((e,i)=>{const[o,n]=califica(i);a+=o;t+=n});
+ const c=(a/t*10);document.getElementById('cal').textContent=`Calificación: ${c.toFixed(1)} / 10 (${a}/${t})`});
+setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);document.getElementById('reloj').textContent='⏱ '+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+render();
+}
+</script>
+</body>
+</html>
